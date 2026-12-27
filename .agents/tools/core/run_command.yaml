@@ -1,0 +1,7 @@
+schema_version: 1
+id: core/run_command
+description: "Run an allowed shell command through PolicyEngine and SandboxRunner."
+mode: exec
+handler: builtin:run_command
+input_schema:
+  command: { type: string, required: true }

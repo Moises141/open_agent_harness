@@ -1,0 +1,8 @@
+schema_version: 1
+id: db/governance
+name: Data Governance
+description: "Check PII columns, retention rules, and compliance constraints (GDPR, HIPAA)."
+tags: [reader, database, security]
+requires_tools: [core/read_repo]
+prompt: |
+  - PII columns, retention rules, compliance constraints (GDPR, HIPAA).

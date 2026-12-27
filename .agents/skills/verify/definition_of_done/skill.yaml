@@ -1,0 +1,8 @@
+schema_version: 1
+id: verify/definition_of_done
+name: Definition of Done
+description: "Check each item in profile.testing.definition_of_done and report pass/fail per item."
+tags: [verify]
+requires_tools: [core/read_repo, core/write_verification]
+prompt: |
+  - Check each item in profile.testing.definition_of_done; report pass/fail per item.

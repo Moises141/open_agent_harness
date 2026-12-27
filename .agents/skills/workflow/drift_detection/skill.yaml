@@ -1,0 +1,8 @@
+schema_version: 1
+id: workflow/drift_detection
+name: Drift Detection
+description: "Flag docs that disagree with code reality and apply protocol conflict_rule."
+tags: [reader, workflow]
+requires_tools: [core/read_repo, core/update_state]
+prompt: |
+  - Flag docs that say pending/broken when fixed, or vice versa. Apply protocol conflict_rule.

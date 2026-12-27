@@ -1,0 +1,11 @@
+schema_version: 1
+id: core/update_queue
+description: "Create or update task entries, status, and assignments in .agents/queue.yaml."
+mode: write
+handler: builtin:update_queue
+input_schema:
+  task_id: { type: string, required: false }
+  request: { type: string, required: false }
+  size: { type: string, required: false }
+  assigned: { type: list, required: false }
+  status: { type: string, required: false }

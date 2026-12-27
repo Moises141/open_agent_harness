@@ -1,0 +1,8 @@
+schema_version: 1
+id: db/migration_testing
+name: Migration Testing
+description: "Verify migrations up and down on a disposable copy, checking backfill and rollback."
+tags: [verify, database]
+requires_tools: [core/run_command]
+prompt: |
+  - Up and down on a copy, verify backfill and row counts, check rollback.

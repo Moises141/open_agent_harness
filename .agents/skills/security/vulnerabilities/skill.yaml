@@ -1,0 +1,8 @@
+schema_version: 1
+id: security/vulnerabilities
+name: Vulnerability Audit
+description: "Run configured security scanners and report CVEs by severity."
+tags: [reader, security]
+requires_tools: [core/run_command, core/update_security]
+prompt: |
+  - Run the configured security scanners (profile.dependencies.security_scanning) and report CVEs by severity.

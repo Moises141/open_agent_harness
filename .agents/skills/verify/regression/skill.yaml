@@ -1,0 +1,8 @@
+schema_version: 1
+id: verify/regression
+name: Invariant Regression Check
+description: "Confirm state.yaml invariants still hold and flag any change that could undo one."
+tags: [verify]
+requires_tools: [core/read_repo, core/write_verification]
+prompt: |
+  - Check state.yaml invariants still hold; flag any change that could undo one.

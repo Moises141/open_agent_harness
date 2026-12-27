@@ -1,0 +1,8 @@
+schema_version: 1
+id: code/self_review
+name: Self Review
+description: "Check output against every constraint in profile.yaml before handoff."
+tags: [reader, code]
+requires_tools: [core/read_repo]
+prompt: |
+  - Check output against every constraint in profile.yaml before handoff.

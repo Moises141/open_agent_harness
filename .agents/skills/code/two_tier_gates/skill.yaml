@@ -1,0 +1,9 @@
+schema_version: 1
+id: code/two_tier_gates
+name: Two-Tier Gates
+description: "Separate hard stops (require human approval) from soft defaults (state assumption and continue)."
+tags: [code]
+requires_tools: [core/read_repo]
+prompt: |
+  - Hard stops: dependency add/remove/upgrade, lockfile edits, runtime/language versions, permissions, secrets, destructive actions.
+  - Soft defaults: file layout, naming, style, test framework, formatting (state assumption, continue, record).

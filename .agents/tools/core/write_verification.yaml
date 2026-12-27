@@ -1,0 +1,13 @@
+schema_version: 1
+id: core/write_verification
+description: "Write a task verification report to .agents/verification/."
+mode: write
+handler: builtin:write_verification
+input_schema:
+  task: { type: string, required: true }
+  result: { type: string, required: true }
+  checks: { type: list, required: true }
+  definition_of_done: { type: list, required: false }
+  invariant_regressions: { type: list, required: false }
+  flaky: { type: list, required: false }
+  not_verified: { type: list, required: false }

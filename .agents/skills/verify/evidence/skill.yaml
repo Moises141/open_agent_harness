@@ -1,0 +1,8 @@
+schema_version: 1
+id: verify/evidence
+name: Evidence Recording
+description: "Record exact commands, exit codes, and relevant output in verification reports."
+tags: [verify]
+requires_tools: [core/write_verification]
+prompt: |
+  - Record exact commands, exit codes, and relevant output.

@@ -1,0 +1,10 @@
+schema_version: 1
+id: db/maintainability
+name: Database Maintainability
+description: "Evaluate migration safety, coupling, blast radius, and deprecation hygiene."
+tags: [reader, database]
+requires_tools: [core/read_repo]
+prompt: |
+  - Migration safety: reversibility, lock risk, zero-downtime, backfill path.
+  - Coupling and blast radius: raw SQL sprawl, brittle assumptions, drift between schema, models, and docs.
+  - Deprecation hygiene: dead tables/columns, duplicate representations of one concept.

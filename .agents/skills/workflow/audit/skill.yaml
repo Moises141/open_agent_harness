@@ -1,0 +1,8 @@
+schema_version: 1
+id: workflow/audit
+name: Workflow Audit
+description: "Detect churn, circular edits, reverted fixes (loop_guard), and unclear handoffs."
+tags: [reader, workflow]
+requires_tools: [core/read_repo]
+prompt: |
+  - Detect churn, circular edits, reverted fixes (loop_guard) and unclear handoffs; report to Nora.

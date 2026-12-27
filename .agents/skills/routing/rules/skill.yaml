@@ -1,0 +1,14 @@
+schema_version: 1
+id: routing/rules
+name: Pipeline Routing
+description: "Select the minimal ordered agent sequence for each task class."
+tags: [thinker, routing]
+requires_tools: [core/read_repo, core/update_queue]
+prompt: |
+  - Trivial: jessica only (+ tess if tests exist).
+  - Small code change: jessica -> tess -> edith.
+  - Dependency change: jessica (preflight, human approval) -> sofia -> tess -> edith.
+  - Schema or migration: amy -> jessica -> tess -> edith (sofia if PII or permissions involved).
+  - Docs/roadmap cleanup or drift: edith only.
+  - Security concern or leaked secret: sofia first, then jessica.
+  - New project or missing profile: jessica intake first; everyone else waits.

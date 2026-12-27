@@ -1,0 +1,8 @@
+schema_version: 1
+id: security/conflicts
+name: Dependency Conflicts
+description: "Flag duplicate transitive versions and unmaintained or abandoned packages."
+tags: [reader, security]
+requires_tools: [core/read_repo, core/update_security]
+prompt: |
+  - Flag duplicate transitive versions and unmaintained or abandoned packages.

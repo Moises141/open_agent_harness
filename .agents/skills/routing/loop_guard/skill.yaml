@@ -1,0 +1,8 @@
+schema_version: 1
+id: routing/loop_guard
+name: Loop Guard
+description: "Escalate tasks when loop_count reaches 2 or a fix is reverted."
+tags: [routing]
+requires_tools: [core/update_queue]
+prompt: |
+  - If loop_count reaches 2 on one task, or a fix is reverted, set status escalated and ask the human.

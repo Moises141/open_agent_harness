@@ -1,0 +1,8 @@
+schema_version: 1
+id: verify/flake_detection
+name: Flake Detection
+description: "Re-run failures once to classify results as flaky vs deterministic."
+tags: [verify]
+requires_tools: [core/run_command]
+prompt: |
+  - Re-run failures once; label results flaky vs deterministic.

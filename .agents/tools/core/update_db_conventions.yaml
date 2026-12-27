@@ -1,0 +1,7 @@
+schema_version: 1
+id: core/update_db_conventions
+description: "Update schema, naming, and migration conventions in .agents/db_conventions.yaml."
+mode: write
+handler: builtin:update_db_conventions
+input_schema:
+  conventions: { type: object, required: true }
