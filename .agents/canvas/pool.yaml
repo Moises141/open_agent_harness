@@ -1,0 +1,13 @@
+# Shared canvas index. New items are appended by `open-agent canvas put`.
+# Do not rewrite or delete another agent's entries.
+
+items: 
+  - file: text/C-0001-T-006-jessica-20024.md
+    from: jessica
+    id: C-0001
+    note: T-006 draft
+  - file: text/C-0002-T-006-edith-20024.md
+    from: edith
+    id: C-0002
+    note: T-006 draft
+schema_version: 1
