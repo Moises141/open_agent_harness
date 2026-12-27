@@ -1,0 +1,26 @@
+# Written by Amy only.
+schema_version: 1
+status: incomplete
+naming:
+  tables: null            # e.g. snake_case, plural
+  columns: null
+  indexes: null           # e.g. ix_<table>_<cols>
+  constraints: null       # e.g. fk_<table>_<ref>
+  enums: null
+conventions:
+  timestamps: null        # timezone/unit convention (e.g. UTC, timestamptz)
+  soft_delete: null       # soft | hard | mixed (document where)
+  nullability_rule: null
+  money_and_units: null
+migrations:
+  tool: null
+  reversible_required: true
+  zero_downtime_required: null
+  backfill_policy: null
+  testing: "Run up and down on a copy, verify backfill and row counts"
+data_governance:
+  pii_columns: []
+  retention_rules: []
+  compliance: []
+status_codes: []          # {table.column, values, meaning}
+known_debt: []            # dead tables/columns, duplicate representations
