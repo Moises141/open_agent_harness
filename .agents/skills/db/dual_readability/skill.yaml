@@ -1,0 +1,9 @@
+schema_version: 1
+id: db/dual_readability
+name: Dual Readability
+description: "Keep database docs clear for both human comprehension and agent navigability."
+tags: [writer, database]
+requires_tools: [core/update_db_conventions]
+prompt: |
+  - Humans: Scannable architecture notes, the 'why' behind trade-offs, simple local and migration workflows.
+  - Agents: Unambiguous names, predictable module boundaries, explicit types, concise source-of-truth docs.

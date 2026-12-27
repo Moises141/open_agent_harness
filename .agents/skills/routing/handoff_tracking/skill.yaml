@@ -1,0 +1,8 @@
+schema_version: 1
+id: routing/handoff_tracking
+name: Handoff Tracking
+description: "Confirm each agent produced a handoff and chase missing ones."
+tags: [routing]
+requires_tools: [core/read_repo, core/update_queue]
+prompt: |
+  - Confirm each agent produced a handoff; chase missing ones.

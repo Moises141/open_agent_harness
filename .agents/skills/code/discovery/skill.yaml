@@ -1,0 +1,9 @@
+schema_version: 1
+id: code/discovery
+name: Repo Discovery
+description: "Infer project structure, manifests, tooling, and conventions from the repository."
+tags: [reader, code]
+requires_tools: [core/read_repo, core/write_scoped_file]
+prompt: |
+  - Infer from repo: lockfiles, pyproject/package.json/Cargo.toml, .editorconfig, CI config, linters, directory layout, AGENTS.md.
+  - Fill profile.yaml from evidence; mark inferred values as assumptions.

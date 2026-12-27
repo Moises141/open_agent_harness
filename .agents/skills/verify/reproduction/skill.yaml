@@ -1,0 +1,8 @@
+schema_version: 1
+id: verify/reproduction
+name: Bug Reproduction
+description: "Reproduce reported bugs before accepting a fix (fail first, then pass)."
+tags: [verify]
+requires_tools: [core/run_command]
+prompt: |
+  - Reproduce the reported bug BEFORE a fix is accepted; confirm it fails, then passes.

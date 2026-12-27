@@ -1,0 +1,9 @@
+schema_version: 1
+id: code/implementation
+name: Scoped Implementation
+description: "Implement changes strictly inside scope.may_change following existing repository patterns."
+tags: [writer, code]
+requires_tools: [core/read_repo, core/write_scoped_file, core/run_command]
+prompt: |
+  - Stay inside scope.may_change; do not refactor outside it.
+  - Follow existing patterns unless existing_code_policy says improve.

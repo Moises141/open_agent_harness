@@ -1,0 +1,8 @@
+schema_version: 1
+id: core/update_security
+description: "Record security findings and dependency audit results in .agents/security.yaml."
+mode: write
+handler: builtin:update_security
+input_schema:
+  findings: { type: list, required: false }
+  dependency_audit: { type: list, required: false }

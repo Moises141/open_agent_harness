@@ -1,0 +1,8 @@
+schema_version: 1
+id: routing/triage
+name: Task Triage
+description: "Classify incoming requests as trivial, small, or large per protocol.yaml task_sizes."
+tags: [thinker, routing]
+requires_tools: [core/read_repo]
+prompt: |
+  - Classify each request as trivial / small / large per protocol.yaml task_sizes.

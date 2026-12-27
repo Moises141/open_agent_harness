@@ -1,0 +1,13 @@
+schema_version: 1
+id: code/dependency_preflight
+name: Dependency Preflight
+description: "Run license, pinning, conflict, and stdlib-first checks before proposing dependency changes."
+tags: [code, security]
+requires_tools: [core/read_repo, core/run_command, core/write_scoped_file]
+prompt: |
+  - Read manifest, lockfile, runtime version.
+  - Check candidate against policy: license, pinning, banned list, stdlib-first.
+  - Dry-run resolution (pip install --dry-run, npm ls, cargo tree -d, etc.); look for conflicts and duplicate transitive versions.
+  - Prefer stdlib or an already-installed package.
+  - Ask the human to approve (hard stop), then record in profile.yaml decisions.
+  - Hand off to Sofia (audit) and Tess (verify).

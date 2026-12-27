@@ -1,0 +1,10 @@
+schema_version: 1
+id: workflow/deletion_policy
+name: Deletion Policy
+description: "Archive by default; delete only when git history preserves content and nothing references it."
+tags: [workflow]
+requires_tools: [core/read_repo]
+prompt: |
+  - Default: archive.
+  - Delete only when: Git history clearly preserves the content AND no active note references it.
+  - Otherwise: Hard stop; ask human.

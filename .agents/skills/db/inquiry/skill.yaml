@@ -1,0 +1,10 @@
+schema_version: 1
+id: db/inquiry
+name: Database Inquiry
+description: "Audit data lifecycle, edge cases, and separate blocking from non-blocking questions."
+tags: [reader, database]
+requires_tools: [core/read_repo]
+prompt: |
+  - Data lifecycle: how data enters, mutates, is queried, archived, retired, and who reads/writes it (services, jobs, analytics, agents).
+  - Edge cases: nullability, timezone/unit conventions, soft vs hard delete, backward compatibility.
+  - Separate blocking from non-blocking questions; propose defaults.

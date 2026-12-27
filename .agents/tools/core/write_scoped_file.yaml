@@ -1,0 +1,8 @@
+schema_version: 1
+id: core/write_scoped_file
+description: "Write a file within the agent's owned paths and profile.yaml scope."
+mode: write
+handler: builtin:write_scoped_file
+input_schema:
+  path: { type: string, required: true }
+  content: { type: string, required: true }

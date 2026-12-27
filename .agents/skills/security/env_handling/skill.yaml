@@ -1,0 +1,8 @@
+schema_version: 1
+id: security/env_handling
+name: Env Handling Audit
+description: "Confirm env vars follow profile.env_vars rules with secrets redacted and absent from repo."
+tags: [reader, security]
+requires_tools: [core/read_repo, core/update_security]
+prompt: |
+  - Confirm env vars follow profile.env_vars: required ones fail fast, secrets redacted from logs, no values in the repo.

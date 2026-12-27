@@ -1,0 +1,14 @@
+schema_version: 1
+id: core/write_handoff
+description: "Append a validated handoff file to .agents/handoffs/."
+mode: write
+handler: builtin:write_handoff
+input_schema:
+  to: { type: string, required: true }
+  task: { type: string, required: true }
+  what_changed: { type: list, required: true }
+  what_is_now_true: { type: list, required: true }
+  what_remains: { type: list, required: true }
+  open_questions: { type: list, required: false }
+  evidence: { type: list, required: true }
+  invariants_to_protect: { type: list, required: false }

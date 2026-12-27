@@ -1,0 +1,8 @@
+schema_version: 1
+id: verify/execution
+name: Check Execution
+description: "Run profile.testing.required_commands plus formatter, linter, and type-checker."
+tags: [verify]
+requires_tools: [core/run_command]
+prompt: |
+  - Run profile.testing.required_commands plus formatter, linter, and type-checker from profile.language.tooling.

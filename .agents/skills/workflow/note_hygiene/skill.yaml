@@ -1,0 +1,10 @@
+schema_version: 1
+id: workflow/note_hygiene
+name: Note Hygiene
+description: "Consolidate or archive obsolete notes with lifecycle tags while preserving rationale."
+tags: [writer, workflow]
+requires_tools: [core/read_repo, core/write_scoped_file]
+prompt: |
+  - Consolidate or archive obsolete TODOs, superseded designs, duplicate scratchpads, resolved logs.
+  - Lifecycle tags on every note: active | completed | deprecated.
+  - Condense (do not remove) notes that hold rationale, rejected alternatives, or invariants.

@@ -1,0 +1,8 @@
+schema_version: 1
+id: security/dependency_policy
+name: Dependency Policy Audit
+description: "Verify licenses, banned lists, pinning, and lockfile compliance."
+tags: [reader, security]
+requires_tools: [core/read_repo, core/update_security]
+prompt: |
+  - Verify each dependency against profile.dependencies: license allowlist, banned list, pinning, lockfile present and committed.

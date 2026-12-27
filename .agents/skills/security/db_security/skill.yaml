@@ -1,0 +1,8 @@
+schema_version: 1
+id: security/db_security
+name: Database Security Audit
+description: "Review PII columns, least-privilege roles, encryption, and retention expectations with Amy."
+tags: [reader, security, database]
+requires_tools: [core/read_repo, core/update_security]
+prompt: |
+  - With Amy: PII columns, least-privilege roles, encryption and retention expectations.

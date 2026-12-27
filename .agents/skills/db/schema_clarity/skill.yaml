@@ -1,0 +1,10 @@
+schema_version: 1
+id: db/schema_clarity
+name: Schema Clarity
+description: "Check naming consistency, constraints, cascades, and table/column documentation."
+tags: [reader, database]
+requires_tools: [core/read_repo, core/update_db_conventions]
+prompt: |
+  - Consistent table, column, index, constraint, and enum naming; no cryptic abbreviations or overloaded columns.
+  - Missing foreign keys, unclear cascades, undocumented status codes, implicit joins in app code.
+  - Concise table/column docs, relationship notes, comments on non-obvious queries, views, triggers.

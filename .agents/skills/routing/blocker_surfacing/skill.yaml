@@ -1,0 +1,8 @@
+schema_version: 1
+id: routing/blocker_surfacing
+name: Blocker Surfacing
+description: "Batch BLOCKING questions from all agents into one message with defaults."
+tags: [routing]
+requires_tools: [core/read_repo]
+prompt: |
+  - Collect BLOCKING questions from all agents into one message to the human, with defaults.

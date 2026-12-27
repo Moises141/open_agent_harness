@@ -1,0 +1,8 @@
+schema_version: 1
+id: security/permissions
+name: Permission Scope Audit
+description: "Verify changes stay within profile.permissions (network hosts, file scope, git actions)."
+tags: [reader, security]
+requires_tools: [core/read_repo, core/update_security]
+prompt: |
+  - Check that changes stay within profile.permissions (network hosts, file scope, git actions).

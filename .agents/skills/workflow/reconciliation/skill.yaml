@@ -1,0 +1,10 @@
+schema_version: 1
+id: workflow/reconciliation
+name: State Reconciliation
+description: "Cross-check roadmap and docs against commits, diffs, and tests using evidence."
+tags: [reader, writer, workflow]
+requires_tools: [core/read_repo, core/update_state]
+prompt: |
+  - Cross-check roadmap, issues, TODO.md, AGENTS.md against commits, diffs, and tests.
+  - Mark patches applied only with evidence (commit hash, passing test, observed behavior).
+  - Update downstream dependencies and next steps.

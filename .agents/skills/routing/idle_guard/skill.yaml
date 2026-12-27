@@ -1,0 +1,8 @@
+schema_version: 1
+id: routing/idle_guard
+name: Idle Guard
+description: "Avoid activating agents that add no value to the current task."
+tags: [routing]
+requires_tools: [core/update_queue]
+prompt: |
+  - Do not activate agents that add no value to the task.

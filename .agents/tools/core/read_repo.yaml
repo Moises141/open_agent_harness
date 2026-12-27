@@ -1,0 +1,7 @@
+schema_version: 1
+id: core/read_repo
+description: "Read repository files and .agents/ state without modifying them."
+mode: read-only
+handler: builtin:read_repo
+input_schema:
+  path: { type: string, required: true }
