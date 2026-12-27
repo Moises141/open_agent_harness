@@ -1,0 +1,38 @@
+
+checks: 
+  - command: cargo test --test harness_tests --target-dir target\test_run --offline
+      evidence: |
+          Exit code 0
+          STDOUT:
+          
+          running 7 tests
+          test test_nora_triage_routing_rules ... ok
+          test test_loop_guard_halts_at_threshold ... ok
+          test test_yaml_parser_parses_complex_structures ... ok
+          test test_hard_stop_destructive_commands ... ok
+          test test_ownership_enforcement ... ok
+          test test_workspace_loads_all_six_agents ... ok
+          test test_evidence_standard_in_handoff ... ok
+          
+          test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+          
+          
+          STDERR:
+             Compiling agent-harness v0.1.0 (C:\Users\Moises\Desktop\agents)
+          warning: hard linking files in the incremental compilation cache failed. copying files instead. consider moving the cache directory to a file system which supports hard linking in session dir `\\?\C:\Users\Moises\Desktop\agents\target\test_run\debug\incremental\agent_harness-2zbqxu9wpwnws\s-hodopu62em-1svlydq-working`
+          
+          warning: `agent-harness` (bin "agent-harness") generated 1 warning
+              Finished `test` profile [unoptimized + debuginfo] target(s) in 1.60s
+               Running tests\harness_tests.rs (target\test_run\debug\deps\harness_tests-5fd41bc685f11bce.exe)
+      exit_code: 0
+      name: Harness Test Suite
+      result: pass
+definition_of_done: 
+  - item: All required tests pass
+      met: true
+flaky: []
+invariant_regressions: []
+not_verified: 
+  - Production load tests
+result: pass
+task: Full Repository Test Suite

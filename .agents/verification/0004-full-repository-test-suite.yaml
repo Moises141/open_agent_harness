@@ -1,0 +1,41 @@
+
+checks: 
+  - command: cargo test --offline
+      evidence: |
+          Exit code 101
+          STDOUT:
+          
+          STDERR:
+          warning: hard linking files in the incremental compilation cache failed. copying files instead. consider moving the cache directory to a file system which supports hard linking in session dir `\\?\C:\Users\Moises\Desktop\agents\target\debug\incremental\agent_harness-275uo9ivdab1c\s-hodoow2pzm-1j5ez4p-working`
+          
+             Compiling agent-harness v0.1.0 (C:\Users\Moises\Desktop\agents)
+          warning: `agent-harness` (lib) generated 1 warning
+          warning: hard linking files in the incremental compilation cache failed. copying files instead. consider moving the cache directory to a file system which supports hard linking in session dir `\\?\C:\Users\Moises\Desktop\agents\target\debug\incremental\agent_harness-2zbqxu9wpwnws\s-hodoowvpk9-1bi05mu-working`
+          
+          warning: `agent-harness` (bin "agent-harness") generated 1 warning
+          error: failed to remove file `C:\Users\Moises\Desktop\agents\target\debug\agent-harness.exe`
+          
+          Caused by:
+            Access is denied. (os error 5)
+          warning: build failed, waiting for other jobs to finish...
+          warning: hard linking files in the incremental compilation cache failed. copying files instead. consider moving the cache directory to a file system which supports hard linking in session dir `\\?\C:\Users\Moises\Desktop\agents\target\debug\incremental\agent_harness-29ilyyxg0v9ug\s-hodooy8t7q-0lsg7d7-working`
+          
+          warning: hard linking files in the incremental compilation cache failed. copying files instead. consider moving the cache directory to a file system which supports hard linking in session dir `\\?\C:\Users\Moises\Desktop\agents\target\debug\incremental\agent_harness-0u3ja69o5h93w\s-hodooy8xdz-1eoj5lo-working`
+          
+          warning: hard linking files in the incremental compilation cache failed. copying files instead. consider moving the cache directory to a file system which supports hard linking in session dir `\\?\C:\Users\Moises\Desktop\agents\target\debug\incremental\harness_tests-00r1c00luz2xi\s-hodooy8ui5-1rvscfc-working`
+          
+          warning: `agent-harness` (test "harness_tests") generated 1 warning
+          warning: `agent-harness` (lib test) generated 1 warning
+          warning: `agent-harness` (bin "agent-harness" test) generated 1 warning
+      exit_code: 101
+      name: Cargo Test Suite
+      result: fail
+definition_of_done: 
+  - item: All required tests pass
+      met: false
+flaky: []
+invariant_regressions: []
+not_verified: 
+  - Production load tests
+result: fail
+task: Full Repository Test Suite

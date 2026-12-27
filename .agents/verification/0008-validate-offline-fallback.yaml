@@ -1,0 +1,17 @@
+# SIMULATED RECORD from the old simulation runner: no work or checks were performed.
+
+checks: 
+  - command: check
+      evidence: Simulated verification suite passed
+      exit_code: 0
+      name: Baseline Verification
+      result: pass
+definition_of_done: 
+  - item: Tests pass and invariants verified
+      met: true
+flaky: []
+invariant_regressions: []
+not_verified: 
+  - Performance load testing
+result: pass
+task: Validate offline fallback
