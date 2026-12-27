@@ -1,0 +1,18 @@
+# Written by Edith only. Reflects verified reality, not plans.
+
+schema_version: 1
+last_verified: "2026-12-25"
+head_commit: "7b35fe1"
+roadmap: []
+applied_patches:
+  - id: P-001
+    summary: "Wire PolicyEngine::check_file_write into runtime store and canvas writes"
+    commit: "11ad958"
+    why: "Enforces ownership, forbidden_paths, and traversal checks on every runtime write (verified by CI #5)"
+  - id: P-002
+    summary: "Harden check_offline_command, populate shell_allowlist, and fix is_local_base host parsing"
+    commit: "7b35fe1"
+    why: "Prevents flag/substring bypasses and spoofing of local LLM endpoints (verified by CI #8)"
+invariants: []
+known_drift: []
+archived_notes: []

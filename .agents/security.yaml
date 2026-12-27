@@ -1,0 +1,18 @@
+# Written by Sofia only.
+schema_version: 1
+last_audit: null
+findings:
+  - id: null
+    severity: null        # blocking | should_fix | nice_to_have
+    category: null        # secret | vulnerability | license | permission | env-handling
+    location: null
+    detail: null
+    status: open          # open | fixed | accepted
+    owner: null
+dependency_audit:
+  - package: null
+    version: null
+    license: null
+    known_vulns: []
+    policy_ok: null
+accepted_risks: []        # {finding, reason, approved_by_human}

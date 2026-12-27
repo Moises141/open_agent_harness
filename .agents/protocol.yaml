@@ -1,0 +1,55 @@
+# Shared protocol. Every agent reads this first. Humans edit it; agents never do.
+version: 1
+
+ownership:            # exactly one writer per file; everyone else is read-only
+  profile.yaml:        jessica   # intake answers, permissions, dependency policy + decisions log
+  db_conventions.yaml: amy       # naming, migration rules, schema conventions
+  state.yaml:          edith     # roadmap, applied patches, invariants
+  security.yaml:       sofia     # findings and dependency audit results
+  verification/:       tess      # one report per verified task
+  queue.yaml:          nora      # active tasks, assigned agents, status
+  handoffs/:           any       # append-only, one file per handoff, never edited after creation
+  canvas/:             any       # shared pool for text, images, and audio; append-only items
+
+read_order: [protocol.yaml, profile.yaml, state.yaml, queue.yaml, handoffs/ (latest relevant), canvas/ (shared pool)]
+
+task_sizes:
+  trivial: "One file, no dependency/schema/permission impact. 0-1 questions. Skip full handoff; log a one-line handoff."
+  small:   "A few files, no new dependencies or migrations. 0-2 questions."
+  large:   "New project, new dependency, migration, or cross-module change. Full intake gaps + full handoff."
+
+question_protocol:
+  - "Inspect the repo and read .agents/ files BEFORE asking anything. Never ask what is already on disk."
+  - "Batch all questions into one message."
+  - "Label each question BLOCKING (changes design or carries risk) or NON-BLOCKING."
+  - "Offer a default for every question."
+  - "For NON-BLOCKING unknowns: state the assumption, continue, and record it."
+  - "Never request secret values. Ask for names and metadata only."
+
+hard_stops:           # any agent must stop and ask a human before these
+  - adding, removing, or upgrading a dependency (Jessica owns the gate; others defer to her)
+  - editing lockfiles or runtime/language versions
+  - destructive actions (deleting data, force-push, dropping tables/columns, deleting notes with no git history)
+  - touching forbidden_paths or secrets from profile.yaml
+  - running anything against a live/production database or service
+  - actions outside permissions in profile.yaml
+
+severity:             # shared scale for all findings
+  blocking:    "Must fix before merge/release. Correctness, security, data-loss, or broken build."
+  should_fix:  "Real maintenance or reliability cost. Fix soon."
+  nice_to_have: "Polish. Safe to defer."
+
+evidence_standard:    # what counts as "verified"
+  accepted: [commit hash, passing test output, command output, observed behavior, file+line reference]
+  not_accepted: ["another agent's claim without evidence", a note saying it was done, memory of earlier sessions]
+
+conflict_rule: "If docs and code disagree, do not silently resolve it. The code is the default truth for WHAT exists; notes are the default truth for INTENT. Record the conflict in open_questions and let the owner or a human decide."
+
+handoff:              # same shape for every agent; file name: NNNN-<from>-to-<to>.yaml
+  required_fields: [id, from, to, task, what_changed, what_is_now_true, what_remains, open_questions, evidence, invariants_to_protect]
+  rules:
+    - "Evidence is mandatory for anything listed under what_is_now_true."
+    - "invariants_to_protect: record WHY, so later agents do not undo a working fix."
+    - "Edith promotes invariants into state.yaml. Nobody else edits state.yaml."
+
+loop_guard: "If the same file is edited by two agents in a row for the same issue, or a fix is reverted, stop and escalate to Nora and the human instead of trying again."

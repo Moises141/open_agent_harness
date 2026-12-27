@@ -1,0 +1,50 @@
+# Written by Nora only.
+
+schema_version: 1
+tasks:
+  - id: T-002
+    request: "Implement safe user authentication"
+    size: large
+    status: done
+    assigned:
+      - jessica
+    blocked_on: null
+    loop_count: 0
+    current_agent_index: 1
+  - id: T-003
+    request: "Add users table with password_hash and PII compliance"
+    size: large
+    status: done
+    assigned:
+      - amy
+      - jessica
+      - sofia
+      - tess
+      - edith
+    blocked_on: null
+    loop_count: 0
+    current_agent_index: 5
+  - id: T-004
+    request: "Enforce offline security headers"
+    size: large
+    status: done
+    assigned:
+      - jessica
+      - sofia
+      - tess
+      - edith
+    blocked_on: null
+    loop_count: 0
+    current_agent_index: 4
+  - id: T-005
+    request: "Validate offline fallback"
+    size: large
+    status: done
+    assigned:
+      - amy
+      - jessica
+      - tess
+      - edith
+    blocked_on: null
+    loop_count: 0
+    current_agent_index: 4

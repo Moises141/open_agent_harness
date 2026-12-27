@@ -1,0 +1,36 @@
+# Model routing for Open Agent Harness (read by `open-agent models list` / `--provider cascade`).
+# Online entries run only when `--offline false`. API keys are read from env vars (never store secrets here).
+schema_version: 1
+
+online:
+  - id: anthropic
+    api: anthropic
+    base_url: https://api.anthropic.com/v1
+    model: claude-sonnet-5-6
+    api_key_env: ANTHROPIC_API_KEY
+  - id: openai
+    api: openai
+    base_url: https://api.openai.com/v1
+    model: gpt-6-luna
+    api_key_env: OPENAI_API_KEY
+  - id: gemini
+    api: gemini
+    base_url: https://generativelanguage.googleapis.com/v1beta
+    model: gemini-3.8-flash
+    api_key_env: GEMINI_API_KEY
+  - id: grok
+    api: openai
+    base_url: https://api.x.ai/v1
+    model: grok-4.7
+    api_key_env: XAI_API_KEY
+
+# Two-tier offline fallback: llama.cpp OpenAI-compatible servers (`llama-server --port N`).
+offline_llamacpp:
+  - id: llamacpp-primary
+    base_url: http://127.0.0.1:8080/v1
+    model: default
+    api: openai
+  - id: llamacpp-secondary
+    base_url: http://127.0.0.1:8081/v1
+    model: default
+    api: openai

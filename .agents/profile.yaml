@@ -1,0 +1,99 @@
+# Written by Jessica only. Fill during intake; update when facts change.
+# Never store secret VALUES here. Names and metadata only.
+schema_version: 1
+status: confirmed         # incomplete | confirmed
+confirmed_by_human: true
+
+hardware:
+  architecture: null      # x86_64 | arm64 | other
+  constraints: []         # ram, storage, gpu, power
+operating_system:
+  targets: []
+  runtime_environment: null   # local | ci | container | server
+
+file_structure:
+  style: null             # monolithic | modular
+  organization: null      # by-feature | by-layer | by-domain | flat
+  conventions: []
+  barrel_files: null
+
+permissions:
+  install_dependencies: restricted   # true | false | restricted
+  package_managers: []
+  shell_commands: allowlist          # allowed | denied | allowlist
+  shell_allowlist:
+    - cargo test
+    - cargo build
+    - cargo check
+    - cargo fmt
+    - cargo clippy
+  shell_denylist: []
+  file_scope: project-root           # project-root | broader
+  network: none                      # none | allowlist | unrestricted
+  network_allowlist: []
+  git_actions: read-only             # read-only | commit | push | pr
+  forbidden_paths: [.env, secrets/]
+  rollback_protocol: null
+
+scope:
+  may_change: []
+  must_not_change: []
+  existing_code_policy: follow-patterns   # follow-patterns | improve | ask
+
+audiences:
+  - type: null            # end-user | developer | api-client | agent
+    skill_level: null
+    languages: []
+    requirements: []      # wcag, hipaa, gdpr...
+
+env_vars:                 # metadata only, never values
+  variables:
+    - name: null
+      type: null
+      required: null
+      default: null
+      secret: null
+      environments: []
+  source: null            # .env | shell | vault | container-secrets
+  failure_mode: null      # fail-fast | graceful
+  redact_from_logs: []
+
+language:
+  primary: null           # e.g. python@3.12
+  style_guide: null
+  typing: null            # strict | loose | none
+  tooling: {formatter: null, linter: null, type_checker: null}
+  async_model: null
+  error_handling: null
+  avoid_features: []
+
+testing:
+  framework: null
+  definition_of_done: []  # e.g. tests pass, lint clean, types clean, docs updated
+  required_commands: []   # exact commands Tess will run
+  coverage_expectation: null
+
+dependencies:
+  policy: minimal         # minimal | convenience
+  prefer_stdlib: true
+  approved: []
+  banned: []
+  licenses_allowed: [MIT, Apache-2.0, BSD-3-Clause]
+  versioning: pinned      # pinned | semver-range
+  lockfile: required      # required | optional
+  security_scanning: []
+  resolver_check_command: null   # e.g. "pip install --dry-run -r requirements.txt"
+
+database:                 # Amy reads these instead of re-asking
+  engine: null
+  migration_tool: null
+  has_production_access: false
+
+assumptions: []           # {item, assumed_value, date, confirmed: false}
+
+decisions:                # dependency/library decision log (append only)
+  - date: null
+    change: null          # e.g. "add httpx 0.28.1"
+    reason: null
+    alternatives_rejected: []
+    preflight_passed: null
