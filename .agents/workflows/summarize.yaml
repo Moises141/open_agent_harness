@@ -1,0 +1,8 @@
+id: summarize
+goal: Summarize text for a chosen reader and length
+ask:
+  - Who is the summary for?
+  - How long should it be?
+material: Paste the text to summarize
+instructions: |
+  Summarize the material faithfully. Add no facts that are not in it.

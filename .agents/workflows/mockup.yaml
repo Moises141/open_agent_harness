@@ -1,0 +1,9 @@
+id: mockup
+goal: Turn an idea into a clickable HTML mockup
+ask:
+  - What is the idea?
+  - Which screen or feature should the mockup show?
+output: html
+instructions: |
+  Write one self-contained HTML file with inline CSS and JavaScript and no external resources.
+  Use placeholder data. Return only the HTML, with no code fence.

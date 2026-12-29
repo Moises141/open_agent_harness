@@ -1,0 +1,9 @@
+id: study-notes
+goal: Turn source material into notes you can study from
+ask:
+  - What are you studying, and what is it for?
+  - Short summary or detailed notes?
+material: Paste the material
+instructions: |
+  Write study notes using only the supplied material. Flag anything unclear or missing.
+  End with five self-test questions.

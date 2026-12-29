@@ -42,6 +42,12 @@ pub enum Commands {
         cmd: CanvasCommand,
     },
 
+    /// Guided conversations: study notes, summaries, grammar, stories, mockups
+    Workflow {
+        #[command(subcommand)]
+        cmd: WorkflowCommand,
+    },
+
     /// Triage a task using Nora's routing rules
     Triage {
         /// Task request or problem description
@@ -210,4 +216,19 @@ pub enum OfflineCommand {
     Providers,
     /// Detect local llama.cpp CLI and probe configured offline server ports
     ScanLlamacpp,
+}
+
+#[derive(Subcommand, Debug)]
+pub enum WorkflowCommand {
+    /// List the available workflows
+    List,
+    /// Start a conversation; uses your API keys only with --offline false
+    Run {
+        /// Workflow ID, e.g. grammar
+        id: String,
+
+        /// Text file to work from
+        #[arg(short, long)]
+        file: Option<std::path::PathBuf>,
+    },
 }

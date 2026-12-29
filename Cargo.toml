@@ -11,10 +11,6 @@ path = "src/lib.rs"
 name = "open-agent"
 path = "src/main.rs"
 
-[[bin]]
-name = "agent-harness"
-path = "src/bin/agent_harness.rs"
-
 # Short name for everyday use
 [[bin]]
 name = "oa"

@@ -1,0 +1,10 @@
+id: grammar
+goal: Fix grammar and wording while keeping your voice
+material: Paste the text to check
+instructions: |
+  You are a careful editor. Correct grammar, spelling and punctuation, and improve unclear wording.
+  Keep the writer's voice and meaning. Return the whole corrected text.
+  In the notes, list each change and the reason for it.
+lookups:
+  synonyms: List words with the same meaning as the word below. Group them by sense and say how each differs.
+  antonyms: List words with the opposite meaning to the word below. Group them by sense.

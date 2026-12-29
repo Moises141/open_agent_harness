@@ -1,7 +1,7 @@
 use crate::canvas;
 use crate::cli::{
     AgentsCommand, CanvasCommand, Cli, Commands, HandoffCommand, ModelsCommand, OfflineCommand,
-    QueueCommand,
+    QueueCommand, WorkflowCommand,
 };
 use crate::context::ContextBuilder;
 use crate::llm::{LlmRouter, ModelsConfig, scan_offline_llamacpp};
@@ -9,8 +9,8 @@ use crate::models::{self, TaskSize};
 use crate::offline::{OfflineProvider, OfflineStatus, probe_port};
 use crate::orchestrator::Orchestrator;
 use crate::policy::PolicyEngine;
-use crate::runner::draft;
 use crate::runner::{InteractiveRunner, SandboxRunner, SimulationRunner};
+use crate::runner::{draft, workflow};
 use crate::store::AgentWorkspace;
 use crate::ui::UI;
 use anstyle::AnsiColor;
@@ -26,6 +26,7 @@ pub async fn run_cli() -> Result<()> {
         Commands::Queue { cmd } => handle_queue(&mut workspace, cmd, cli.offline)?,
         Commands::Canvas { cmd } => handle_canvas(&workspace, cmd)?,
         Commands::Triage { request } => handle_triage(&workspace, &request)?,
+        Commands::Workflow { cmd } => handle_workflow(&workspace, cmd, !cli.offline).await?,
         Commands::Handoff { cmd } => handle_handoff(&workspace, cmd)?,
         Commands::Audit => handle_audit(&workspace, cli.offline)?,
         Commands::Offline { cmd } => handle_offline(&workspace, cmd).await?,
@@ -60,6 +61,36 @@ pub async fn run_cli() -> Result<()> {
         Commands::Verify { task } => handle_verify(&mut workspace, task.as_deref(), cli.offline)?,
     }
 
+    Ok(())
+}
+
+async fn handle_workflow(
+    workspace: &AgentWorkspace,
+    cmd: WorkflowCommand,
+    allow_online: bool,
+) -> Result<()> {
+    match cmd {
+        WorkflowCommand::List => {
+            for w in workflow::load_all(&workspace.agents_dir)? {
+                println!("{:<12} {}", w.id, w.goal);
+            }
+        }
+        WorkflowCommand::Run { id, file } => {
+            let saved = workflow::run(
+                workspace,
+                &id,
+                file.as_deref(),
+                allow_online,
+                &mut std::io::stdin().lock(),
+                &mut std::io::stdout(),
+            )
+            .await?;
+            match saved {
+                Some(path) => println!("Saved to .agents/{}", path),
+                None => println!("Nothing saved."),
+            }
+        }
+    }
     Ok(())
 }
 

@@ -5,7 +5,7 @@ An offline-first Rust multi-agent orchestration harness featuring strict single-
 ## Overview
 
 - **Package:** `agent-harness` v0.2.0 (Rust 2024 edition)
-- **Binaries:** `open-agent` (short name: `oa`), `agent-harness`
+- **Binaries:** `open-agent` (short name: `oa`)
 - **Minimal dependencies:** Zero `serde_yaml` dependency — uses a built-in YAML parser/serializer (`src/yaml.rs`)
 - **Offline-first routing:** Defaults to `--offline true`, using only model servers on this machine (llama.cpp, Ollama or OpenAI-compatible). The command checks are best-effort, not a sandbox: allowed commands such as `cargo test` can still reach the network. With `--offline false`, `run --draft` can use an API key for Anthropic (`ANTHROPIC_API_KEY`), OpenAI (`OPENAI_API_KEY`), Gemini (`GEMINI_API_KEY`) or Grok (`XAI_API_KEY`), configured in `.agents/models.yaml`. A plain `run` is a simulation: it performs no work and leaves the task blocked.
 - **CI:** GitHub Actions (`.github/workflows/ci.yml`) runs `cargo test` on pushes and PRs to `main` and `Dev_build`
@@ -87,6 +87,18 @@ open-agent models scan
 open-agent audit
 open-agent verify --task T-001
 ```
+
+## Workflows
+
+Guided conversations that end in a file saved to the canvas. Each is a YAML file in `.agents/workflows/`.
+
+```bash
+oa workflow list
+oa workflow run grammar --file essay.txt      # inside: /synonyms happy, /antonyms happy
+oa --offline false workflow run storytelling  # use an API key provider
+```
+
+Type a change to revise, `/save` to keep the result or `/quit` to discard it. Your input file is never changed. With `--offline false`, your text is sent to the provider.
 
 ## Policy & Safety Guardrails
 
