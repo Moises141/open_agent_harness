@@ -70,10 +70,15 @@ pub struct Task {
 
 impl Task {
     pub fn current_agent(&self) -> Option<&str> {
-        self.assigned.get(self.current_agent_index).map(|s| s.as_str())
+        self.assigned
+            .get(self.current_agent_index)
+            .map(|s| s.as_str())
     }
 
     pub fn is_terminal(&self) -> bool {
-        matches!(self.status, Some(TaskStatus::Done) | Some(TaskStatus::Escalated) | Some(TaskStatus::Blocked))
+        matches!(
+            self.status,
+            Some(TaskStatus::Done) | Some(TaskStatus::Escalated) | Some(TaskStatus::Blocked)
+        )
     }
 }

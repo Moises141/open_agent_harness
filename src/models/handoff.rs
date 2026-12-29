@@ -29,7 +29,10 @@ where
 {
     let val = Value::deserialize(deserializer)?;
     match val {
-        Value::Number(n) => n.as_u64().map(|v| v as u32).ok_or_else(|| serde::de::Error::custom("invalid id number")),
+        Value::Number(n) => n
+            .as_u64()
+            .map(|v| v as u32)
+            .ok_or_else(|| serde::de::Error::custom("invalid id number")),
         Value::String(s) => s.trim().parse::<u32>().map_err(serde::de::Error::custom),
         _ => Err(serde::de::Error::custom("expected integer or string id")),
     }

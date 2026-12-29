@@ -1,7 +1,7 @@
-use anyhow::Result;
 use crate::models::{AgentDefinition, Handoff, Task};
 use crate::store::AgentWorkspace;
 use crate::yaml;
+use anyhow::Result;
 
 pub struct ContextBuilder;
 
@@ -18,9 +18,18 @@ impl ContextBuilder {
         let mut prompt = String::new();
 
         // System prompt banner
-        prompt.push_str("================================================================================\n");
-        prompt.push_str(&format!("AGENT IDENTITY: {} (ID: {}, Role: {})\n", agent.name(), agent.id(), agent.role()));
-        prompt.push_str("================================================================================\n\n");
+        prompt.push_str(
+            "================================================================================\n",
+        );
+        prompt.push_str(&format!(
+            "AGENT IDENTITY: {} (ID: {}, Role: {})\n",
+            agent.name(),
+            agent.id(),
+            agent.role()
+        ));
+        prompt.push_str(
+            "================================================================================\n\n",
+        );
         prompt.push_str(&agent.system_prompt);
         prompt.push_str("\n\n");
 
@@ -63,9 +72,13 @@ impl ContextBuilder {
             prompt.push('\n');
         }
 
-        prompt.push_str("--------------------------------------------------------------------------------\n");
+        prompt.push_str(
+            "--------------------------------------------------------------------------------\n",
+        );
         prompt.push_str("SYSTEM CONTEXT (Follows protocol.yaml read_order)\n");
-        prompt.push_str("--------------------------------------------------------------------------------\n\n");
+        prompt.push_str(
+            "--------------------------------------------------------------------------------\n\n",
+        );
 
         // 1. protocol.yaml
         prompt.push_str("### 1. PROTOCOL (.agents/protocol.yaml)\n");
@@ -93,7 +106,10 @@ impl ContextBuilder {
 
         // 5. Relevant Handoff
         if let Some(handoff) = relevant_handoff {
-            prompt.push_str(&format!("### 5. LATEST HANDOFF (Handoff {:04} from {})\n", handoff.id, handoff.from));
+            prompt.push_str(&format!(
+                "### 5. LATEST HANDOFF (Handoff {:04} from {})\n",
+                handoff.id, handoff.from
+            ));
             let handoff_val = serde_json::to_value(handoff)?;
             prompt.push_str(&yaml::to_yaml_string(&handoff_val));
             prompt.push_str("\n\n");
@@ -112,15 +128,28 @@ impl ContextBuilder {
             prompt.push_str("================================================================================\n");
             prompt.push_str(&format!("ACTIVE TASK ASSIGNMENT: {}\n", t.id));
             prompt.push_str("================================================================================\n");
-            prompt.push_str(&format!("Request: {}\n", t.request.as_deref().unwrap_or("No description")));
-            prompt.push_str(&format!("Size: {}\n", t.size.map(|s| s.to_string()).unwrap_or_else(|| "unassigned".to_string())));
+            prompt.push_str(&format!(
+                "Request: {}\n",
+                t.request.as_deref().unwrap_or("No description")
+            ));
+            prompt.push_str(&format!(
+                "Size: {}\n",
+                t.size
+                    .map(|s| s.to_string())
+                    .unwrap_or_else(|| "unassigned".to_string())
+            ));
             prompt.push_str(&format!("Pipeline: {}\n", t.assigned.join(" -> ")));
             prompt.push_str(&format!("Current loop count: {}\n", t.loop_count));
             prompt.push_str("\nYOUR RESPONSIBILITY:\n");
-            prompt.push_str(&format!("- Act within your owned files: {:?}\n", agent.owns));
+            prompt.push_str(&format!(
+                "- Act within your owned files: {:?}\n",
+                agent.owns
+            ));
             prompt.push_str(&format!("- Never write to: {:?}\n", agent.never_writes));
             prompt.push_str("- Produce concrete evidence for all claims.\n");
-            prompt.push_str("- Write a compliant handoff file to hand off to the next agent in the pipeline.\n");
+            prompt.push_str(
+                "- Write a compliant handoff file to hand off to the next agent in the pipeline.\n",
+            );
         }
 
         Ok(prompt)

@@ -1,7 +1,7 @@
 //! Built-in tool handler dispatch for schema v2 `.agents/tools/` contracts.
-use anyhow::{anyhow, bail, Context, Result};
+use anyhow::{Context, Result, anyhow, bail};
 use serde::{Deserialize, Serialize};
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
 use crate::policy::PolicyEngine;
 use crate::store::AgentWorkspace;
@@ -185,7 +185,11 @@ mod tests {
                 "unknowns": []
             }),
         );
-        assert!(ok.is_ok(), "Expected submit_brief to succeed: {:?}", ok.err());
+        assert!(
+            ok.is_ok(),
+            "Expected submit_brief to succeed: {:?}",
+            ok.err()
+        );
 
         let empty = dispatch_tool(
             &ws,
@@ -209,14 +213,13 @@ mod tests {
                 "needs_human": ""
             }),
         );
-        assert!(ok.is_ok(), "Expected submit_plan to succeed: {:?}", ok.err());
-
-        let empty = dispatch_tool(
-            &ws,
-            "iris",
-            "core/submit_plan",
-            &json!({ "plan": "  " }),
+        assert!(
+            ok.is_ok(),
+            "Expected submit_plan to succeed: {:?}",
+            ok.err()
         );
+
+        let empty = dispatch_tool(&ws, "iris", "core/submit_plan", &json!({ "plan": "  " }));
         assert!(empty.is_err());
     }
 
@@ -224,6 +227,8 @@ mod tests {
     fn cross_agent_tool_access_is_denied() {
         let ws = AgentWorkspace::load(None).expect("Workspace should load");
         assert!(dispatch_tool(&ws, "clara", "core/submit_plan", &json!({ "plan": "x" })).is_err());
-        assert!(dispatch_tool(&ws, "iris", "core/submit_brief", &json!({ "facts": ["x"] })).is_err());
+        assert!(
+            dispatch_tool(&ws, "iris", "core/submit_brief", &json!({ "facts": ["x"] })).is_err()
+        );
     }
 }

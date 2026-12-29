@@ -1,11 +1,24 @@
-use agent_harness::{yaml, policy::PolicyEngine, AgentWorkspace};
+use agent_harness::{AgentWorkspace, policy::PolicyEngine, yaml};
 use serde_json::json;
 
 fn ws() -> AgentWorkspace {
-    let d = std::env::temp_dir().join(format!("vrepro-{}-{:?}/.agents", std::process::id(), std::thread::current().id()));
+    let d = std::env::temp_dir().join(format!(
+        "vrepro-{}-{:?}/.agents",
+        std::process::id(),
+        std::thread::current().id()
+    ));
     std::fs::create_dir_all(&d).unwrap();
-    for (f, c) in [("protocol.yaml","version: 1\n"),("profile.yaml","schema_version: 1\npermissions:\n  shell_commands: allowlist\n  shell_allowlist: [cargo test]\n  shell_denylist: [cargo publish]\n"),
-        ("state.yaml","schema_version: 1\n"),("queue.yaml","schema_version: 1\n"),("security.yaml","schema_version: 1\n"),("db_conventions.yaml","schema_version: 1\n")] {
+    for (f, c) in [
+        ("protocol.yaml", "version: 1\n"),
+        (
+            "profile.yaml",
+            "schema_version: 1\npermissions:\n  shell_commands: allowlist\n  shell_allowlist: [cargo test]\n  shell_denylist: [cargo publish]\n",
+        ),
+        ("state.yaml", "schema_version: 1\n"),
+        ("queue.yaml", "schema_version: 1\n"),
+        ("security.yaml", "schema_version: 1\n"),
+        ("db_conventions.yaml", "schema_version: 1\n"),
+    ] {
         std::fs::write(d.join(f), c).unwrap();
     }
     AgentWorkspace::load(Some(&d)).unwrap()
@@ -13,9 +26,33 @@ fn ws() -> AgentWorkspace {
 
 #[test]
 fn yaml_round_trips_strings() {
-    for s in ["true","null","123","1.5","- item","'q'","\"q\"","fix #12: \"a\"","a\\b","[x]"," pad ","|",">","key: |", "don't # stop"] {
-        for v in [json!({"k": s}), json!({"l": [s]}), json!({"l": [{"k": s, "z": 1}]})] {
-            assert_eq!(yaml::parse_yaml(&yaml::to_yaml_string(&v)).unwrap(), v, "input {s:?}");
+    for s in [
+        "true",
+        "null",
+        "123",
+        "1.5",
+        "- item",
+        "'q'",
+        "\"q\"",
+        "fix #12: \"a\"",
+        "a\\b",
+        "[x]",
+        " pad ",
+        "|",
+        ">",
+        "key: |",
+        "don't # stop",
+    ] {
+        for v in [
+            json!({"k": s}),
+            json!({"l": [s]}),
+            json!({"l": [{"k": s, "z": 1}]}),
+        ] {
+            assert_eq!(
+                yaml::parse_yaml(&yaml::to_yaml_string(&v)).unwrap(),
+                v,
+                "input {s:?}"
+            );
         }
     }
 }
@@ -23,8 +60,18 @@ fn yaml_round_trips_strings() {
 fn allowlist_blocks_chaining() {
     let w = ws();
     assert!(PolicyEngine::check_command_safety(&w, "cargo test --offline").is_ok());
-    for c in ["cargo test; echo pwned","cargo test && echo x","cargo testx","cargo test | sh","cargo test $(id)","cargo test\nid"] {
-        assert!(PolicyEngine::check_command_safety(&w, c).is_err(), "allowed {c:?}");
+    for c in [
+        "cargo test; echo pwned",
+        "cargo test && echo x",
+        "cargo testx",
+        "cargo test | sh",
+        "cargo test $(id)",
+        "cargo test\nid",
+    ] {
+        assert!(
+            PolicyEngine::check_command_safety(&w, c).is_err(),
+            "allowed {c:?}"
+        );
     }
 }
 #[test]
@@ -37,7 +84,7 @@ fn offline_comment_is_no_bypass() {
 fn yaml_list_items_align_keys() {
     let v = json!({"tasks": [{"a": 1, "b": [{"c": 2, "d": {"e": 3}}]}]});
     let out = yaml::to_yaml_string(&v);
-    assert!(out.contains("\n  - a: 1\n    b: \n"), "{out}");
+    assert!(out.contains("\n- a: 1\n  b:\n"), "{out}");
     assert_eq!(yaml::parse_yaml(&out).unwrap(), v);
 }
 
@@ -48,11 +95,15 @@ fn canvas_put_appends_without_overwriting() {
     let dir = w.root_dir.clone();
     std::fs::write(dir.join("story.md"), "Once").unwrap();
     std::fs::write(dir.join(".env"), "KEY=1").unwrap();
-    let a = agent_harness::canvas::put(&w, "human", &dir.join("story.md"), "draft #1: \"go\"").unwrap();
+    let a =
+        agent_harness::canvas::put(&w, "human", &dir.join("story.md"), "draft #1: \"go\"").unwrap();
     let b = agent_harness::canvas::put(&w, "human", &dir.join("story.md"), "true").unwrap();
     assert_eq!((a.id.as_str(), b.id.as_str()), ("C-0001", "C-0002"));
     let items = agent_harness::canvas::load(&w.agents_dir).unwrap().items;
-    assert_eq!((items[0].note.as_str(), items[1].note.as_str()), ("draft #1: \"go\"", "true"));
+    assert_eq!(
+        (items[0].note.as_str(), items[1].note.as_str()),
+        ("draft #1: \"go\"", "true")
+    );
     assert!(agent_harness::canvas::put(&w, "human", &dir.join(".env"), "").is_err());
     assert!(agent_harness::canvas::put(&w, "nobody", &dir.join("story.md"), "").is_err());
 }
@@ -80,12 +131,19 @@ async fn drafts_pass_between_agents_and_failures_record_nothing() {
             // Read until the JSON body is complete
             while !req.ends_with(b"}") {
                 let n = s.read(&mut chunk).await.unwrap();
-                if n == 0 { break; }
+                if n == 0 {
+                    break;
+                }
                 req.extend_from_slice(&chunk[..n]);
             }
             tx.send(String::from_utf8_lossy(&req).into_owned()).unwrap();
-            let body = serde_json::json!({"choices": [{"message": {"content": reply}}]}).to_string();
-            let res = format!("HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}", body.len(), body);
+            let body =
+                serde_json::json!({"choices": [{"message": {"content": reply}}]}).to_string();
+            let res = format!(
+                "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+                body.len(),
+                body
+            );
             s.write_all(res.as_bytes()).await.unwrap();
         }
     });
@@ -94,9 +152,16 @@ async fn drafts_pass_between_agents_and_failures_record_nothing() {
 
     let mut w = AgentWorkspace::load(Some(&dir)).unwrap();
     let pipeline = vec!["jessica".to_string(), "edith".to_string()];
-    let id = agent_harness::Orchestrator::enqueue_task(&mut w, "Write a story", None, Some(pipeline)).unwrap().id;
-    agent_harness::runner::draft::draft_step(&mut w, &id).await.unwrap();
-    agent_harness::runner::draft::draft_step(&mut w, &id).await.unwrap();
+    let id =
+        agent_harness::Orchestrator::enqueue_task(&mut w, "Write a story", None, Some(pipeline))
+            .unwrap()
+            .id;
+    agent_harness::runner::draft::draft_step(&mut w, &id)
+        .await
+        .unwrap();
+    agent_harness::runner::draft::draft_step(&mut w, &id)
+        .await
+        .unwrap();
     server.await.unwrap();
     rx.recv().await.unwrap();
     assert!(rx.recv().await.unwrap().contains("first draft"));
@@ -106,8 +171,19 @@ async fn drafts_pass_between_agents_and_failures_record_nothing() {
     assert!(w.queue.tasks.last().unwrap().is_terminal());
 
     // The server is gone now: nothing may be recorded or advanced
-    let id = agent_harness::Orchestrator::enqueue_task(&mut w, "Another", None, Some(vec!["jessica".into()])).unwrap().id;
-    assert!(agent_harness::runner::draft::draft_step(&mut w, &id).await.is_err());
+    let id = agent_harness::Orchestrator::enqueue_task(
+        &mut w,
+        "Another",
+        None,
+        Some(vec!["jessica".into()]),
+    )
+    .unwrap()
+    .id;
+    assert!(
+        agent_harness::runner::draft::draft_step(&mut w, &id)
+            .await
+            .is_err()
+    );
     assert_eq!(w.handoffs.len(), 2);
     assert_eq!(w.queue.tasks.last().unwrap().current_agent_index, 0);
 }

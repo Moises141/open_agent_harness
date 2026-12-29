@@ -1,6 +1,6 @@
 use agent_harness::models::*;
-use agent_harness::policy::PolicyEngine;
 use agent_harness::orchestrator::Orchestrator;
+use agent_harness::policy::PolicyEngine;
 use agent_harness::store::AgentWorkspace;
 use agent_harness::yaml;
 
@@ -26,7 +26,10 @@ agent:
     assert_eq!(val["version"], 1);
     assert_eq!(val["agent"]["name"], "Amy");
     assert_eq!(val["protocol"]["ownership"]["profile.yaml"], "jessica");
-    assert_eq!(val["protocol"]["evidence_standard"]["accepted"][0], "commit hash");
+    assert_eq!(
+        val["protocol"]["evidence_standard"]["accepted"][0],
+        "commit hash"
+    );
 }
 
 #[test]
@@ -225,7 +228,8 @@ fn test_nora_triage_routing_rules() {
     assert_eq!(dep_triage.pipeline[0], "jessica");
     assert_eq!(dep_triage.pipeline[1], "sofia");
 
-    let notes_triage = Orchestrator::triage_request("Clean up stale notes and update roadmap", true);
+    let notes_triage =
+        Orchestrator::triage_request("Clean up stale notes and update roadmap", true);
     assert_eq!(dep_triage.size, TaskSize::Large);
     assert_eq!(notes_triage.pipeline, vec!["edith".to_string()]);
 }

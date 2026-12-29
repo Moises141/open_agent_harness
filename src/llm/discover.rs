@@ -43,9 +43,15 @@ pub fn detect_llama_cli() -> Option<LlamaCliInfo> {
 
 fn resolve_on_path(name: &str) -> Option<String> {
     #[cfg(windows)]
-    let output = std::process::Command::new("where").arg(name).output().ok()?;
+    let output = std::process::Command::new("where")
+        .arg(name)
+        .output()
+        .ok()?;
     #[cfg(not(windows))]
-    let output = std::process::Command::new("which").arg(name).output().ok()?;
+    let output = std::process::Command::new("which")
+        .arg(name)
+        .output()
+        .ok()?;
 
     if !output.status.success() {
         return None;
@@ -90,11 +96,9 @@ pub async fn scan_offline_llamacpp(config: &ModelsConfig) -> LlamacppScanReport 
     let cli = detect_llama_cli();
     let mut endpoints = Vec::new();
     for ep in &config.offline_llamacpp {
-        let (host, port) = parse_host_port_from_base_url(&ep.base_url).unwrap_or_else(|| {
-            ("127.0.0.1".to_string(), 8080)
-        });
-        let reachable =
-            probe_port(&host, port, Duration::from_millis(400)).await;
+        let (host, port) = parse_host_port_from_base_url(&ep.base_url)
+            .unwrap_or_else(|| ("127.0.0.1".to_string(), 8080));
+        let reachable = probe_port(&host, port, Duration::from_millis(400)).await;
         endpoints.push(LlamacppEndpointProbe {
             id: ep.id.clone(),
             host,

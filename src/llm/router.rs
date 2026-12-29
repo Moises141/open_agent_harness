@@ -1,8 +1,8 @@
 use anyhow::Result;
 
-use super::client::{chat_completion, is_local_base, ChatCompletion};
+use super::client::{ChatCompletion, chat_completion, is_local_base};
 use super::config::{ModelEndpoint, ModelsConfig};
-use crate::offline::{call_local_endpoint, probe_port, OfflineProvider};
+use crate::offline::{OfflineProvider, call_local_endpoint, probe_port};
 
 #[derive(Debug, Clone)]
 pub struct LlmRouterResult {
@@ -49,10 +49,8 @@ impl LlmRouter {
         let config = self.config.clone().with_model_overrides(model_override);
 
         if explicit == OfflineProvider::Online {
-            if allow_online {
-                if let Ok(chat) = self.try_endpoints(&config.online, prompt).await {
-                    return note_from_chat(&chat, true);
-                }
+            if allow_online && let Ok(chat) = self.try_endpoints(&config.online, prompt).await {
+                return note_from_chat(&chat, true);
             }
             return self.try_llamacpp_only(&config, prompt).await;
         }
@@ -72,16 +70,19 @@ impl LlmRouter {
         }
 
         // Cascade: default smart path when `explicit == OfflineProvider::Cascade`
-        if allow_online && !config.online.is_empty() {
-            if let Ok(chat) = self.try_endpoints(&config.online, prompt).await {
-                return note_from_chat(&chat, true);
-            }
+        if allow_online
+            && !config.online.is_empty()
+            && let Ok(chat) = self.try_endpoints(&config.online, prompt).await
+        {
+            return note_from_chat(&chat, true);
         }
 
-        if !config.offline_llamacpp.is_empty() {
-            if let Ok(chat) = self.try_offline_endpoints(&config.offline_llamacpp, prompt).await {
-                return note_from_chat(&chat, false);
-            }
+        if !config.offline_llamacpp.is_empty()
+            && let Ok(chat) = self
+                .try_offline_endpoints(&config.offline_llamacpp, prompt)
+                .await
+        {
+            return note_from_chat(&chat, false);
         }
 
         // Legacy fallbacks: Ollama then LM Studio port 1234
@@ -105,13 +106,17 @@ impl LlmRouter {
                     .map_err(|local| anyhow::anyhow!("online: {}; local: {}", online, local))?,
             }
         } else {
-            self.try_offline_endpoints(&self.config.offline_llamacpp, prompt).await?
+            self.try_offline_endpoints(&self.config.offline_llamacpp, prompt)
+                .await?
         };
         Ok((chat.content, chat.backend_label))
     }
 
     async fn try_llamacpp_only(&self, config: &ModelsConfig, prompt: &str) -> LlmRouterResult {
-        match self.try_offline_endpoints(&config.offline_llamacpp, prompt).await {
+        match self
+            .try_offline_endpoints(&config.offline_llamacpp, prompt)
+            .await
+        {
             Ok(chat) => note_from_chat(&chat, false),
             Err(e) => LlmRouterResult {
                 provider_note: format!(
@@ -124,18 +129,29 @@ impl LlmRouter {
     }
 
     /// Like `try_endpoints`, but refuses any URL that is not on this machine.
-    async fn try_offline_endpoints(&self, endpoints: &[ModelEndpoint], prompt: &str) -> Result<ChatCompletion> {
+    async fn try_offline_endpoints(
+        &self,
+        endpoints: &[ModelEndpoint],
+        prompt: &str,
+    ) -> Result<ChatCompletion> {
         let (local, remote): (Vec<_>, Vec<_>) = endpoints
             .iter()
             .cloned()
             .partition(|ep| is_local_base(&ep.base_url));
         for ep in &remote {
-            eprintln!("warning: skipping offline endpoint '{}': {} is not a loopback address", ep.id, ep.base_url);
+            eprintln!(
+                "warning: skipping offline endpoint '{}': {} is not a loopback address",
+                ep.id, ep.base_url
+            );
         }
         self.try_endpoints(&local, prompt).await
     }
 
-    async fn try_endpoints(&self, endpoints: &[ModelEndpoint], prompt: &str) -> Result<ChatCompletion> {
+    async fn try_endpoints(
+        &self,
+        endpoints: &[ModelEndpoint],
+        prompt: &str,
+    ) -> Result<ChatCompletion> {
         let mut errors = Vec::new();
         for ep in endpoints {
             match chat_completion(ep, prompt).await {
@@ -188,7 +204,10 @@ impl LlmRouter {
         let (host, port, path_prefix) = parse_endpoint(endpoint);
         if !is_local_base(&format!("http://{}:{}", host, port)) {
             return LlmRouterResult {
-                provider_note: format!(" (refused local-ai endpoint {}:{}: not a loopback address)", host, port),
+                provider_note: format!(
+                    " (refused local-ai endpoint {}:{}: not a loopback address)",
+                    host, port
+                ),
                 completion: None,
             };
         }
@@ -200,10 +219,7 @@ impl LlmRouter {
             })
             .to_string();
             let path = format!("{}/chat/completions", path_prefix.trim_end_matches('/'));
-            if call_local_endpoint(&host, port, &path, &body)
-                .await
-                .is_ok()
-            {
+            if call_local_endpoint(&host, port, &path, &body).await.is_ok() {
                 return LlmRouterResult {
                     provider_note: format!(
                         " (processed via local OpenAI-compatible server at {}:{})",
@@ -224,7 +240,11 @@ impl LlmRouter {
 }
 
 fn note_from_chat(chat: &ChatCompletion, online: bool) -> LlmRouterResult {
-    let tier = if online { "online" } else { "offline llama.cpp" };
+    let tier = if online {
+        "online"
+    } else {
+        "offline llama.cpp"
+    };
     LlmRouterResult {
         provider_note: format!(" ({} via {})", tier, chat.backend_label),
         completion: Some(chat.content.clone()),
@@ -232,20 +252,20 @@ fn note_from_chat(chat: &ChatCompletion, online: bool) -> LlmRouterResult {
 }
 
 fn parse_endpoint(endpoint: Option<&str>) -> (String, u16, String) {
-    if let Some(url) = endpoint {
-        if let Some(rest) = url.strip_prefix("http://") {
-            if let Some((host_port, path)) = rest.split_once('/') {
-                if let Some((host, port_str)) = host_port.split_once(':') {
-                    if let Ok(port) = port_str.parse::<u16>() {
-                        return (host.to_string(), port, format!("/{}", path));
-                    }
-                }
-                return (host_port.to_string(), 80, format!("/{}", path));
-            } else if let Some((host, port_str)) = rest.split_once(':') {
-                if let Ok(port) = port_str.parse::<u16>() {
-                    return (host.to_string(), port, "/v1".to_string());
-                }
+    if let Some(url) = endpoint
+        && let Some(rest) = url.strip_prefix("http://")
+    {
+        if let Some((host_port, path)) = rest.split_once('/') {
+            if let Some((host, port_str)) = host_port.split_once(':')
+                && let Ok(port) = port_str.parse::<u16>()
+            {
+                return (host.to_string(), port, format!("/{}", path));
             }
+            return (host_port.to_string(), 80, format!("/{}", path));
+        } else if let Some((host, port_str)) = rest.split_once(':')
+            && let Ok(port) = port_str.parse::<u16>()
+        {
+            return (host.to_string(), port, "/v1".to_string());
         }
     }
     ("127.0.0.1".to_string(), 1234, "/v1".to_string())

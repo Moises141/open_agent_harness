@@ -106,7 +106,11 @@ impl ModelsConfig {
                     Self::default()
                 }),
                 Err(e) => {
-                    eprintln!("warning: could not parse {} — using defaults ({})", path.display(), e);
+                    eprintln!(
+                        "warning: could not parse {} — using defaults ({})",
+                        path.display(),
+                        e
+                    );
                     Self::default()
                 }
             },

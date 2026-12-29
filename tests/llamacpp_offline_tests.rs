@@ -3,10 +3,10 @@
 
 use std::time::Duration;
 
-use agent_harness::{
-    parse_host_port_from_base_url, ApiKind, LlmRouter, ModelEndpoint, ModelsConfig, OfflineProvider,
-};
 use agent_harness::store::AgentWorkspace;
+use agent_harness::{
+    ApiKind, LlmRouter, ModelEndpoint, ModelsConfig, OfflineProvider, parse_host_port_from_base_url,
+};
 use tokio::io::AsyncWriteExt;
 use tokio::net::TcpListener;
 use tokio::net::TcpStream;
@@ -75,8 +75,7 @@ fn llamacpp_endpoint(id: &str, port: u16, model: &str) -> ModelEndpoint {
 
 #[test]
 fn parse_llamacpp_base_url_extracts_port() {
-    let (host, port) =
-        parse_host_port_from_base_url("http://127.0.0.1:8080/v1").expect("parse");
+    let (host, port) = parse_host_port_from_base_url("http://127.0.0.1:8080/v1").expect("parse");
     assert_eq!(host, "127.0.0.1");
     assert_eq!(port, 8080);
 }
@@ -112,16 +111,12 @@ async fn llamacpp_provider_uses_offline_mock_server() {
         "note was: {}",
         result.provider_note
     );
-    assert_eq!(
-        result.completion.as_deref(),
-        Some("offline-llama-ok")
-    );
+    assert_eq!(result.completion.as_deref(), Some("offline-llama-ok"));
 }
 
 #[tokio::test]
 async fn llamacpp_offline_falls_back_from_primary_to_secondary() {
-    let secondary_port =
-        spawn_mock_llamacpp_server(openai_body("secondary-tier-ok")).await;
+    let secondary_port = spawn_mock_llamacpp_server(openai_body("secondary-tier-ok")).await;
 
     let config = ModelsConfig {
         schema_version: 1,
@@ -149,10 +144,7 @@ async fn llamacpp_offline_falls_back_from_primary_to_secondary() {
         "expected secondary endpoint in note: {}",
         result.provider_note
     );
-    assert_eq!(
-        result.completion.as_deref(),
-        Some("secondary-tier-ok")
-    );
+    assert_eq!(result.completion.as_deref(), Some("secondary-tier-ok"));
 }
 
 #[tokio::test]
@@ -187,10 +179,7 @@ async fn cascade_offline_skips_online_and_uses_llamacpp() {
         "note: {}",
         result.provider_note
     );
-    assert_eq!(
-        result.completion.as_deref(),
-        Some("cascade-offline")
-    );
+    assert_eq!(result.completion.as_deref(), Some("cascade-offline"));
 }
 
 #[tokio::test]
@@ -217,7 +206,9 @@ async fn llamacpp_offline_all_endpoints_down_reports_simulation_fallback() {
         .await;
 
     assert!(
-        result.provider_note.contains("offline llama.cpp endpoints failed"),
+        result
+            .provider_note
+            .contains("offline llama.cpp endpoints failed"),
         "note: {}",
         result.provider_note
     );

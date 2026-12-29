@@ -1,12 +1,14 @@
+use crate::offline::OfflineProvider;
 use clap::{Parser, Subcommand};
 use std::path::PathBuf;
-use crate::offline::OfflineProvider;
 
 #[derive(Parser, Debug)]
 #[command(name = "open-agent")]
 #[command(author = "Open Agent Team")]
 #[command(version = "0.2.0")]
-#[command(about = "Open Agent Harness: Multi-Agent Orchestration, Policy Enforcement & Verification")]
+#[command(
+    about = "Open Agent Harness: Multi-Agent Orchestration, Policy Enforcement & Verification"
+)]
 pub struct Cli {
     /// Optional path to the directory containing .agents
     #[arg(short, long, global = true)]

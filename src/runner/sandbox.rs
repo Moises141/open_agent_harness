@@ -1,8 +1,8 @@
-use std::process::Command;
-use std::time::Instant;
-use anyhow::Result;
 use crate::policy::PolicyEngine;
 use crate::store::AgentWorkspace;
+use anyhow::Result;
+use std::process::Command;
+use std::time::Instant;
 
 #[allow(dead_code)]
 #[derive(Debug, Clone)]
@@ -23,7 +23,11 @@ impl SandboxRunner {
     }
 
     /// Executes a shell command with explicit offline toggle
-    pub fn run_command_ext(workspace: &AgentWorkspace, command: &str, offline: bool) -> Result<CommandOutput> {
+    pub fn run_command_ext(
+        workspace: &AgentWorkspace,
+        command: &str,
+        offline: bool,
+    ) -> Result<CommandOutput> {
         // Enforce safety & hard-stops
         PolicyEngine::check_command_safety(workspace, command)?;
         if offline {

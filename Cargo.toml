@@ -31,3 +31,4 @@ chrono = { version = "0.4.45", features = ["serde"] }
 regex = "1.13.1"
 anstyle = "1.0.14"
 reqwest = { version = "0.12.28", default-features = false, features = ["json", "rustls-tls"] }
+serde_norway = "0.9.42"

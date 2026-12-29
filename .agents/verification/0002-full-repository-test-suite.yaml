@@ -1,17 +1,16 @@
 
-checks: 
-  - command: cargo test --offline
-      evidence: |
-          Exit code 1, stdout:
-      exit_code: 1
-      name: Cargo Test Suite
-      result: fail
-definition_of_done: 
-  - item: All required tests pass
-      met: false
+checks:
+- command: cargo test --offline
+  evidence: 'Exit code 1, stdout:'
+  exit_code: 1
+  name: Cargo Test Suite
+  result: fail
+definition_of_done:
+- item: All required tests pass
+  met: false
 flaky: []
 invariant_regressions: []
-not_verified: 
-  - Production load tests
+not_verified:
+- Production load tests
 result: fail
 task: Full Repository Test Suite

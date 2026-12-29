@@ -1,10 +1,8 @@
-use anyhow::{anyhow, Result};
-use crate::models::{
-    Handoff, Invariant, Task, TaskSize, TaskStatus, VerificationResult,
-};
+use crate::models::{Handoff, Invariant, Task, TaskSize, TaskStatus, VerificationResult};
 use crate::policy::PolicyEngine;
 use crate::state::AppliedPatch;
 use crate::store::AgentWorkspace;
+use anyhow::{Result, anyhow};
 
 pub struct Orchestrator;
 
@@ -25,13 +23,18 @@ impl Orchestrator {
             return TriageResult {
                 size: TaskSize::Large,
                 pipeline: vec!["jessica".to_string()],
-                rationale: "Profile is incomplete or unconfirmed. Jessica must complete intake first.".to_string(),
+                rationale:
+                    "Profile is incomplete or unconfirmed. Jessica must complete intake first."
+                        .to_string(),
             };
         }
 
         // 2. Security concern or leaked secret: Sofia first, then Jessica
-        if req_lower.contains("secret") || req_lower.contains("vulnerability")
-            || req_lower.contains("cve") || req_lower.contains("leak") || req_lower.contains("audit")
+        if req_lower.contains("secret")
+            || req_lower.contains("vulnerability")
+            || req_lower.contains("cve")
+            || req_lower.contains("leak")
+            || req_lower.contains("audit")
         {
             return TriageResult {
                 size: TaskSize::Small,
@@ -41,11 +44,17 @@ impl Orchestrator {
         }
 
         // 3. Schema or database migration: Amy -> Jessica -> Tess -> Edith (plus Sofia if PII)
-        if req_lower.contains("migration") || req_lower.contains("schema")
-            || req_lower.contains("database") || req_lower.contains("table") || req_lower.contains("column")
+        if req_lower.contains("migration")
+            || req_lower.contains("schema")
+            || req_lower.contains("database")
+            || req_lower.contains("table")
+            || req_lower.contains("column")
         {
             let mut pipeline = vec!["amy".to_string(), "jessica".to_string()];
-            if req_lower.contains("pii") || req_lower.contains("gdpr") || req_lower.contains("permission") {
+            if req_lower.contains("pii")
+                || req_lower.contains("gdpr")
+                || req_lower.contains("permission")
+            {
                 pipeline.push("sofia".to_string());
             }
             pipeline.push("tess".to_string());
@@ -58,8 +67,11 @@ impl Orchestrator {
         }
 
         // 4. Dependency change: Jessica (preflight) -> Sofia -> Tess -> Edith
-        if req_lower.contains("dependency") || req_lower.contains("package")
-            || req_lower.contains("upgrade") || req_lower.contains("bump") || req_lower.contains("add dep")
+        if req_lower.contains("dependency")
+            || req_lower.contains("package")
+            || req_lower.contains("upgrade")
+            || req_lower.contains("bump")
+            || req_lower.contains("add dep")
         {
             return TriageResult {
                 size: TaskSize::Large,
@@ -69,20 +81,28 @@ impl Orchestrator {
         }
 
         // 5. Documentation, roadmap, or note hygiene drift: Edith only
-        if req_lower.contains("roadmap") || req_lower.contains("notes")
-            || req_lower.contains("todo") || req_lower.contains("hygiene") || req_lower.contains("drift")
+        if req_lower.contains("roadmap")
+            || req_lower.contains("notes")
+            || req_lower.contains("todo")
+            || req_lower.contains("hygiene")
+            || req_lower.contains("drift")
         {
             return TriageResult {
                 size: TaskSize::Trivial,
                 pipeline: vec!["edith".to_string()],
-                rationale: "Documentation/roadmap hygiene task: Edith updates single source of truth.".to_string(),
+                rationale:
+                    "Documentation/roadmap hygiene task: Edith updates single source of truth."
+                        .to_string(),
             };
         }
 
         // 5b. Read-only reconnaissance, research, or conflict checks: Clara -> Iris
-        if req_lower.contains("investigate") || req_lower.contains("research")
-            || req_lower.contains("summarize") || req_lower.contains("explain")
-            || req_lower.contains("compare") || req_lower.contains("conflict")
+        if req_lower.contains("investigate")
+            || req_lower.contains("research")
+            || req_lower.contains("summarize")
+            || req_lower.contains("explain")
+            || req_lower.contains("compare")
+            || req_lower.contains("conflict")
         {
             return TriageResult {
                 size: TaskSize::Trivial,
@@ -92,9 +112,12 @@ impl Orchestrator {
         }
 
         // 5c. Planning, design, spec, or architecture work: Clara -> Iris -> Jessica -> Tess -> Edith
-        if req_lower.contains("plan") || req_lower.contains("design")
-            || req_lower.contains("architect") || req_lower.contains("spec")
-            || req_lower.contains("outline") || req_lower.contains("proposal")
+        if req_lower.contains("plan")
+            || req_lower.contains("design")
+            || req_lower.contains("architect")
+            || req_lower.contains("spec")
+            || req_lower.contains("outline")
+            || req_lower.contains("proposal")
         {
             return TriageResult {
                 size: TaskSize::Large,
@@ -110,7 +133,10 @@ impl Orchestrator {
         }
 
         // 6. Trivial task: single file fix, typo, or small tweak
-        if req_lower.contains("typo") || req_lower.contains("one line") || req_lower.contains("trivial") {
+        if req_lower.contains("typo")
+            || req_lower.contains("one line")
+            || req_lower.contains("trivial")
+        {
             return TriageResult {
                 size: TaskSize::Trivial,
                 pipeline: vec!["jessica".to_string(), "tess".to_string()],
@@ -127,22 +153,35 @@ impl Orchestrator {
     }
 
     /// Creates and enqueues a new task into queue.yaml
-    pub fn enqueue_task(workspace: &mut AgentWorkspace, request: &str, size_override: Option<TaskSize>, pipeline_override: Option<Vec<String>>) -> Result<Task> {
-        let triage = Self::triage_request(request, workspace.profile.status == "confirmed" || workspace.profile.confirmed_by_human);
-        let last_id = workspace.queue.tasks.iter()
+    pub fn enqueue_task(
+        workspace: &mut AgentWorkspace,
+        request: &str,
+        size_override: Option<TaskSize>,
+        pipeline_override: Option<Vec<String>>,
+    ) -> Result<Task> {
+        let triage = Self::triage_request(
+            request,
+            workspace.profile.status == "confirmed" || workspace.profile.confirmed_by_human,
+        );
+        let last_id = workspace
+            .queue
+            .tasks
+            .iter()
             .filter_map(|t| t.id.strip_prefix("T-")?.parse::<u32>().ok())
             .max()
             .unwrap_or(0);
         let task_id = format!("T-{:03}", last_id + 1);
 
         let size = size_override.unwrap_or(triage.size);
-        let assigned: Vec<String> = if pipeline_override.is_some() {
-            pipeline_override.unwrap()
+        let assigned: Vec<String> = if let Some(pipeline) = pipeline_override {
+            pipeline
         } else {
             let filtered: Vec<String> = triage
                 .pipeline
                 .into_iter()
-                .filter(|id| !matches!(id.as_str(), "clara" | "iris") || workspace.agents.contains_key(id))
+                .filter(|id| {
+                    !matches!(id.as_str(), "clara" | "iris") || workspace.agents.contains_key(id)
+                })
                 .collect();
             if filtered.is_empty() {
                 vec!["jessica".to_string()]
@@ -176,7 +215,11 @@ impl Orchestrator {
     ) -> Result<Task> {
         PolicyEngine::validate_handoff(workspace, handoff)?;
 
-        let task_idx = workspace.queue.tasks.iter().position(|t| t.id == task_id)
+        let task_idx = workspace
+            .queue
+            .tasks
+            .iter()
+            .position(|t| t.id == task_id)
             .ok_or_else(|| anyhow!("Task '{}' not found in queue", task_id))?;
 
         let mut task = workspace.queue.tasks[task_idx].clone();
@@ -189,7 +232,10 @@ impl Orchestrator {
             task.loop_count += 1;
             if task.loop_count >= 2 {
                 task.status = Some(TaskStatus::Escalated);
-                task.blocked_on = Some("Verification failed twice. Loop guard triggered; escalated to human.".to_string());
+                task.blocked_on = Some(
+                    "Verification failed twice. Loop guard triggered; escalated to human."
+                        .to_string(),
+                );
                 workspace.queue.tasks[task_idx] = task.clone();
                 workspace.save_queue()?;
                 return Ok(task);
@@ -210,7 +256,11 @@ impl Orchestrator {
             for h in &workspace.handoffs {
                 if h.task == task.id || h.task == task.request.as_deref().unwrap_or("") {
                     for inv in &h.invariants_to_protect {
-                        let already_exists = workspace.state.invariants.iter().any(|i| i.invariant.as_deref() == Some(&inv.invariant));
+                        let already_exists = workspace
+                            .state
+                            .invariants
+                            .iter()
+                            .any(|i| i.invariant.as_deref() == Some(&inv.invariant));
                         if !already_exists {
                             workspace.state.invariants.push(Invariant {
                                 invariant: Some(inv.invariant.clone()),

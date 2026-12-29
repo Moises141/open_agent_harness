@@ -1,10 +1,10 @@
-use std::collections::HashMap;
-use std::fs;
-use std::path::{Path, PathBuf};
-use anyhow::{anyhow, Context, Result};
 use crate::models::*;
 use crate::policy::PolicyEngine;
 use crate::yaml;
+use anyhow::{Context, Result, anyhow};
+use std::collections::HashMap;
+use std::fs;
+use std::path::{Path, PathBuf};
 
 #[allow(dead_code)]
 #[derive(Debug, Clone)]
@@ -58,10 +58,15 @@ impl AgentWorkspace {
                 if path.extension().and_then(|s| s.to_str()) == Some("yaml") {
                     let content = fs::read_to_string(&path)?;
                     let val = yaml::parse_yaml(&content)?;
-                    let def: AgentDefinition = serde_json::from_value(val)
-                        .with_context(|| format!("Failed to deserialize agent at {}", path.display()))?;
+                    let def: AgentDefinition = serde_json::from_value(val).with_context(|| {
+                        format!("Failed to deserialize agent at {}", path.display())
+                    })?;
                     if agents.contains_key(def.id()) {
-                        return Err(anyhow!("Duplicate agent id '{}' at {}", def.id(), path.display()));
+                        return Err(anyhow!(
+                            "Duplicate agent id '{}' at {}",
+                            def.id(),
+                            path.display()
+                        ));
                     }
                     agents.insert(def.id().to_string(), def);
                 }
@@ -146,7 +151,9 @@ impl AgentWorkspace {
                     let val = yaml::parse_yaml(&content)?;
                     match serde_json::from_value::<VerificationReport>(val) {
                         Ok(v) => verifications.push(v),
-                        Err(e) => eprintln!("Skipping verification report at {}: {}", path.display(), e),
+                        Err(e) => {
+                            eprintln!("Skipping verification report at {}: {}", path.display(), e)
+                        }
                     }
                 }
             }
@@ -170,7 +177,12 @@ impl AgentWorkspace {
     }
 
     /// Writes a file inside `root_dir` only after passing `PolicyEngine::check_file_write`.
-    pub fn write_scoped_file(&self, agent_id: &str, relative_path: &str, content: &str) -> Result<PathBuf> {
+    pub fn write_scoped_file(
+        &self,
+        agent_id: &str,
+        relative_path: &str,
+        content: &str,
+    ) -> Result<PathBuf> {
         PolicyEngine::check_file_write(self, agent_id, relative_path)?;
         let target = self.root_dir.join(relative_path);
         if let Some(parent) = target.parent() {
@@ -248,7 +260,10 @@ impl AgentWorkspace {
         }
         let file_path = handoff_dir.join(&filename);
         if file_path.exists() {
-            return Err(anyhow!("Handoff file already exists at {}. Handoffs are append-only!", file_path.display()));
+            return Err(anyhow!(
+                "Handoff file already exists at {}. Handoffs are append-only!",
+                file_path.display()
+            ));
         }
 
         let val = serde_json::to_value(handoff)?;
@@ -261,7 +276,10 @@ impl AgentWorkspace {
     /// Writes a verification report
     pub fn write_verification(&mut self, report: &VerificationReport) -> Result<PathBuf> {
         // The task name is user input: keep it from adding path separators or overlong names
-        let slug: String = report.task.to_lowercase().chars()
+        let slug: String = report
+            .task
+            .to_lowercase()
+            .chars()
             .map(|c| if c.is_alphanumeric() { c } else { '-' })
             .take(40)
             .collect();
@@ -293,7 +311,10 @@ impl AgentWorkspace {
 
     /// Returns the latest handoff involving the given agent or task
     pub fn latest_handoff_for(&self, agent_id: &str) -> Option<&Handoff> {
-        self.handoffs.iter().rev().find(|h| h.from == agent_id || h.to.iter().any(|t| t == agent_id))
+        self.handoffs
+            .iter()
+            .rev()
+            .find(|h| h.from == agent_id || h.to.iter().any(|t| t == agent_id))
     }
 }
 
@@ -314,15 +335,17 @@ fn find_agents_dir(start_dir: Option<&Path>) -> Result<PathBuf> {
     }
 
     // Also check current directory itself
-    if let Some(d) = start_dir {
-        if d.is_dir() && d.join("protocol.yaml").is_file() {
-            return Ok(d.to_path_buf());
-        }
+    if let Some(d) = start_dir
+        && d.is_dir()
+        && d.join("protocol.yaml").is_file()
+    {
+        return Ok(d.to_path_buf());
     }
 
-    Err(anyhow!("Could not find .agents directory containing protocol.yaml in current or ancestor directories"))
+    Err(anyhow!(
+        "Could not find .agents directory containing protocol.yaml in current or ancestor directories"
+    ))
 }
-
 
 fn validate_registry_id(id: &str, kind: &str, path: &Path) -> Result<()> {
     if id.is_empty() || id.starts_with('/') || id.contains("..") || id.contains('\\') {
@@ -336,7 +359,11 @@ fn validate_registry_id(id: &str, kind: &str, path: &Path) -> Result<()> {
     Ok(())
 }
 
-fn collect_yaml_files(dir: &Path, filename_filter: Option<&str>, out: &mut Vec<PathBuf>) -> Result<()> {
+fn collect_yaml_files(
+    dir: &Path,
+    filename_filter: Option<&str>,
+    out: &mut Vec<PathBuf>,
+) -> Result<()> {
     if !dir.exists() {
         return Ok(());
     }
@@ -371,7 +398,11 @@ fn load_tools(tools_dir: &Path) -> Result<HashMap<String, ToolDefinition>> {
             .with_context(|| format!("Failed to deserialize tool at {}", path.display()))?;
         validate_registry_id(&def.id, "tool", &path)?;
         if tools.contains_key(&def.id) {
-            return Err(anyhow!("Duplicate tool id '{}' at {}", def.id, path.display()));
+            return Err(anyhow!(
+                "Duplicate tool id '{}' at {}",
+                def.id,
+                path.display()
+            ));
         }
         tools.insert(def.id.clone(), def);
     }
@@ -404,7 +435,11 @@ fn load_skills(skills_dir: &Path) -> Result<HashMap<String, SkillDefinition>> {
         }
 
         if skills.contains_key(&def.id) {
-            return Err(anyhow!("Duplicate skill id '{}' at {}", def.id, path.display()));
+            return Err(anyhow!(
+                "Duplicate skill id '{}' at {}",
+                def.id,
+                path.display()
+            ));
         }
         skills.insert(def.id.clone(), def);
     }
@@ -442,7 +477,11 @@ fn validate_registry(
         }
         for tool_id in &agent.tools {
             let tool = tools.get(tool_id).ok_or_else(|| {
-                anyhow!("Agent '{}' references unknown tool '{}'", agent.id(), tool_id)
+                anyhow!(
+                    "Agent '{}' references unknown tool '{}'",
+                    agent.id(),
+                    tool_id
+                )
             })?;
             if agent.is_strictly_read_only() && tool.mode != ToolMode::ReadOnly {
                 return Err(anyhow!(

@@ -1,10 +1,10 @@
+use anyhow::{Result, anyhow};
+use clap::ValueEnum;
+use serde::{Deserialize, Serialize};
 use std::fmt;
 use std::net::SocketAddr;
 use std::path::Path;
 use std::time::Duration;
-use anyhow::{anyhow, Result};
-use clap::ValueEnum;
-use serde::{Deserialize, Serialize};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
 use tokio::time::timeout;
@@ -83,7 +83,8 @@ impl OfflineStatus {
         let (local_cache_present, cached_crates_count) = if cargo_cache_dir.exists() {
             let count = std::fs::read_dir(&cargo_cache_dir)
                 .map(|entries| {
-                    entries.filter_map(|e| e.ok())
+                    entries
+                        .filter_map(|e| e.ok())
                         .filter_map(|e| std::fs::read_dir(e.path()).ok())
                         .map(|sub| sub.count())
                         .sum::<usize>()
@@ -115,10 +116,7 @@ impl OfflineStatus {
 pub async fn probe_port(host: &str, port: u16, dur: Duration) -> bool {
     let addr_str = format!("{}:{}", host, port);
     if let Ok(addr) = addr_str.parse::<SocketAddr>() {
-        match timeout(dur, TcpStream::connect(addr)).await {
-            Ok(Ok(_)) => true,
-            _ => false,
-        }
+        matches!(timeout(dur, TcpStream::connect(addr)).await, Ok(Ok(_)))
     } else {
         false
     }
@@ -127,7 +125,8 @@ pub async fn probe_port(host: &str, port: u16, dur: Duration) -> bool {
 /// Simple, zero-dependency async HTTP request for local offline LLMs
 pub async fn call_local_endpoint(host: &str, port: u16, path: &str, body: &str) -> Result<String> {
     let addr_str = format!("{}:{}", host, port);
-    let addr: SocketAddr = addr_str.parse()
+    let addr: SocketAddr = addr_str
+        .parse()
         .map_err(|e| anyhow!("Invalid local address '{}': {}", addr_str, e))?;
 
     let mut stream = timeout(Duration::from_secs(5), TcpStream::connect(addr))
@@ -136,7 +135,11 @@ pub async fn call_local_endpoint(host: &str, port: u16, path: &str, body: &str) 
 
     let request = format!(
         "POST {} HTTP/1.1\r\nHost: {}:{}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
-        path, host, port, body.len(), body
+        path,
+        host,
+        port,
+        body.len(),
+        body
     );
 
     stream.write_all(request.as_bytes()).await?;

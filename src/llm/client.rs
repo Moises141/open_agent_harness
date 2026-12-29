@@ -1,4 +1,4 @@
-use anyhow::{anyhow, Result};
+use anyhow::{Result, anyhow};
 use serde::Deserialize;
 use serde_json::json;
 
@@ -118,7 +118,10 @@ fn resolve_api_key(endpoint: &ModelEndpoint) -> Result<Option<String>> {
     Ok(api_key)
 }
 
-pub async fn chat_completion(endpoint: &ModelEndpoint, user_prompt: &str) -> Result<ChatCompletion> {
+pub async fn chat_completion(
+    endpoint: &ModelEndpoint,
+    user_prompt: &str,
+) -> Result<ChatCompletion> {
     match endpoint.api {
         ApiKind::OpenAi => openai_chat_completion(endpoint, user_prompt).await,
         ApiKind::Gemini => gemini_generate_content(endpoint, user_prompt).await,
@@ -126,7 +129,10 @@ pub async fn chat_completion(endpoint: &ModelEndpoint, user_prompt: &str) -> Res
     }
 }
 
-async fn openai_chat_completion(endpoint: &ModelEndpoint, user_prompt: &str) -> Result<ChatCompletion> {
+async fn openai_chat_completion(
+    endpoint: &ModelEndpoint,
+    user_prompt: &str,
+) -> Result<ChatCompletion> {
     let url = format!(
         "{}/chat/completions",
         endpoint.base_url.trim_end_matches('/')
@@ -151,8 +157,14 @@ async fn openai_chat_completion(endpoint: &ModelEndpoint, user_prompt: &str) -> 
     }
 
     let raw = send_and_read(endpoint, req).await?;
-    let parsed: ChatResponse = serde_json::from_str(&raw)
-        .map_err(|e| anyhow!("parse JSON from {}: {} — body: {}", endpoint.id, e, truncate(&raw, 120)))?;
+    let parsed: ChatResponse = serde_json::from_str(&raw).map_err(|e| {
+        anyhow!(
+            "parse JSON from {}: {} — body: {}",
+            endpoint.id,
+            e,
+            truncate(&raw, 120)
+        )
+    })?;
 
     let content = parsed
         .choices
@@ -168,7 +180,10 @@ async fn openai_chat_completion(endpoint: &ModelEndpoint, user_prompt: &str) -> 
     })
 }
 
-async fn gemini_generate_content(endpoint: &ModelEndpoint, user_prompt: &str) -> Result<ChatCompletion> {
+async fn gemini_generate_content(
+    endpoint: &ModelEndpoint,
+    user_prompt: &str,
+) -> Result<ChatCompletion> {
     let api_key = resolve_api_key(endpoint)?;
     let key = api_key.ok_or_else(|| {
         anyhow!(
@@ -224,7 +239,10 @@ async fn gemini_generate_content(endpoint: &ModelEndpoint, user_prompt: &str) ->
 
 async fn anthropic_messages(endpoint: &ModelEndpoint, user_prompt: &str) -> Result<ChatCompletion> {
     let key = resolve_api_key(endpoint)?.ok_or_else(|| {
-        anyhow!("Anthropic endpoint '{}' requires api_key_env (e.g. ANTHROPIC_API_KEY)", endpoint.id)
+        anyhow!(
+            "Anthropic endpoint '{}' requires api_key_env (e.g. ANTHROPIC_API_KEY)",
+            endpoint.id
+        )
     })?;
     let url = format!("{}/messages", endpoint.base_url.trim_end_matches('/'));
     let body = json!({
@@ -241,10 +259,20 @@ async fn anthropic_messages(endpoint: &ModelEndpoint, user_prompt: &str) -> Resu
         .json(&body);
 
     let raw = send_and_read(endpoint, req).await?;
-    let parsed: serde_json::Value = serde_json::from_str(&raw)
-        .map_err(|e| anyhow!("parse JSON from {}: {} — body: {}", endpoint.id, e, truncate(&raw, 120)))?;
+    let parsed: serde_json::Value = serde_json::from_str(&raw).map_err(|e| {
+        anyhow!(
+            "parse JSON from {}: {} — body: {}",
+            endpoint.id,
+            e,
+            truncate(&raw, 120)
+        )
+    })?;
     if parsed["stop_reason"] == "max_tokens" {
-        return Err(anyhow!("{} reply was cut off at {} tokens", endpoint.id, ANTHROPIC_MAX_TOKENS));
+        return Err(anyhow!(
+            "{} reply was cut off at {} tokens",
+            endpoint.id,
+            ANTHROPIC_MAX_TOKENS
+        ));
     }
     // Thinking blocks can come before the text, so collect text blocks only
     let content: String = parsed["content"]
@@ -264,10 +292,7 @@ async fn anthropic_messages(endpoint: &ModelEndpoint, user_prompt: &str) -> Resu
     })
 }
 
-async fn send_and_read(
-    endpoint: &ModelEndpoint,
-    req: reqwest::RequestBuilder,
-) -> Result<String> {
+async fn send_and_read(endpoint: &ModelEndpoint, req: reqwest::RequestBuilder) -> Result<String> {
     let resp = req
         .send()
         .await
@@ -311,7 +336,10 @@ mod tests {
     fn parses_gemini_response_shape() {
         let raw = r#"{"candidates":[{"content":{"parts":[{"text":"hello gemini"}]}}]}"#;
         let parsed: GeminiResponse = serde_json::from_str(raw).unwrap();
-        let text = parsed.candidates[0].content.parts[0].text.as_deref().unwrap();
+        let text = parsed.candidates[0].content.parts[0]
+            .text
+            .as_deref()
+            .unwrap();
         assert_eq!(text, "hello gemini");
     }
 
